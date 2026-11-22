@@ -1,44 +1,49 @@
 
-import Vehicle from "../models/Vehicle.js";
+import * as vehicleService from "../services/vehicle.services.js";
 
-// GET /api/vehicles
-export const getVehicles = async (req, res) => {
+export async function getAll(req, res, next) {
     try {
-        const vehicles = await Vehicle.find();
-
-        res.status(200).json(vehicles);
+        res.json(await vehicleService.getAll());
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        next(error);
     }
-};
+}
 
-// GET /api/vehicles/:id
-export const getVehicleById = async (req, res) => {
+export async function getById(req, res, next) {
     try {
-        const vehicle = await Vehicle.findById(req.params.id)
-            .populate("agency");
-
-        if (!vehicle) {
-            return res.status(404).json({
-                message: "Véhicule introuvable"
-            });
-        }
-
-        res.status(200).json(vehicle);
+        const vehicle = await vehicleService.getById(Number(req.params.id));
+        res.json(vehicle);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        next(error);
     }
-};
+}
 
-// GET /api/vehicles?brand=Toyota
-export const getVehiclesByBrand = async (req, res) => {
+export async function create(req, res, next) {
     try {
-        const vehicles = await Vehicle.find({
-            brand: new RegExp(`^${req.query.brand}$`, "i")
-        });
-
-        res.status(200).json(vehicles);
+        const vehicle = await vehicleService.create(req.body);
+        res.status(201).json(vehicle);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        next(error);
     }
-};
+}
+
+export async function update(req, res, next) {
+    try {
+        const vehicle = await vehicleService.update(
+            Number(req.params.id),
+            req.body
+        );
+        res.json(vehicle);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function remove(req, res, next) {
+    try {
+        await vehicleService.remove(Number(req.params.id));
+        res.status(204).send();
+    } catch (error) {
+        next(error);
+    }
+}

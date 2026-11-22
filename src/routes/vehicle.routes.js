@@ -1,21 +1,21 @@
+
 import express from "express";
 
 import {
-    getVehicles,
-    getVehicleById,
-    getVehiclesByBrand
-} from "../controllers/vehicleController.js";
+    getAll,
+    getById,
+    create,
+    update,
+    remove
+} from "../controller/vehicle.controller.js";
 
 const router = express.Router();
 
-router.get("/", (req, res, next) => {
-    if (req.query.brand) {
-        return getVehiclesByBrand(req, res, next);
-    }
-
-    return getVehicles(req, res, next);
-});
-
-router.get("/:id", getVehicleById);
+router.get("/", getAll);
+router.get("/:id", getById);
+router.post("/", create);
+router.put("/:id", update);
+router.patch("/:id", update);
+router.delete("/:id", remove);
 
 export default router;

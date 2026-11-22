@@ -1,21 +1,18 @@
-import express from 'express';
-import mongoose from "mongoose";
 
+import express from 'express';
+import dotenv from 'dotenv';
 import agencieRoutes from './routes/agencie.routes.js';
+import vehicleRoutes from './routes/vehicle.routes.js';
+
+dotenv.config({ path: new URL('./.env', import.meta.url) });
 
 const app = express();
-mongoose.connect(process.env.DATABASE_URL, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-});
-
 
 app.use(express.json());
 
 // Routes
 app.use('/api/agencies', agencieRoutes);
-app.use("/api/vehicles", vehicleRoutes);
-
+app.use('/api/vehicles', vehicleRoutes);
 
 app.get('/', (req, res) => {
     res.json({ message: 'Bienvenue sur notre API' });
