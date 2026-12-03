@@ -12,6 +12,9 @@ import {
 
 export async function register(data) {
 
+     const { nom, email, password, role } = data;
+
+
     const existingUser =
         await userRepository.findByEmail(data.email);
 

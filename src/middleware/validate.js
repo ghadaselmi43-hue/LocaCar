@@ -6,15 +6,12 @@
 
 export const validate = (schema, property = "body") => {
     return (req, res, next) => {
-        const { error, value } = schema.validate(req[property], {
-            abortEarly: false,
-            stripUnknown: true
-        });
+        const result = schema.safeParse(req[property]);
 
-        if (error) {
-            const errors = error.details.map((detail) => ({
-                field: detail.path.join("."),
-                message: detail.message
+        if (!result.success) {
+            const errors = result.error.issues.map((issue) => ({
+                field: issue.path.join("."),
+                message: issue.message
             }));
 
             return res.status(400).json({
@@ -24,7 +21,7 @@ export const validate = (schema, property = "body") => {
             });
         }
 
-        req[property] = value;
+        req[property] = result.data;
 
         next();
     };
