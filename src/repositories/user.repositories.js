@@ -9,10 +9,11 @@ export function findByEmail(email) {
         }
     });
 }
-export function findById(id) {
+
+export async function findById(id) {
     return prisma.user.findUnique({
         where: {
-            id
+            id: Number(id)
         }
     });
 }

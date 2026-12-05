@@ -25,6 +25,13 @@ app.post('/register', (req, res) => {
         body: req.body
     });
 });
+app.post('/login', (req, res) => {
+    console.log("BODY :", req.body);
+   
+     res.json({
+        body: req.body
+    });
+});
 
 
 // Routes
