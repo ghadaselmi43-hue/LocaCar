@@ -8,6 +8,8 @@ import {
     update,
     remove
 } from "../controller/vehicle.controller.js";
+import { validate } from "../middleware/validate.js";
+import { createVehicleSchema } from "../validators/vehicle.validator.js";
 
 
 
@@ -15,7 +17,7 @@ export const router = express.Router();
 
 router.get("/", getAll);
 router.get("/:id", getById);
-router.post("/", create);
+router.post("/", validate(createVehicleSchema), create);
 router.put("/:id", update);
 router.patch("/:id", update);
 router.delete("/:id", remove);
@@ -51,22 +53,39 @@ export default router;
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - marque
+ *               - modele
+ *               - immatriculation
+ *               - categorie
+ *               - prixJournalier
+ *               - annee
+ *               - agenceId
  *             properties:
- *               brand:
+ *               marque:
  *                 type: string
  *                 example: Toyota
- *               model:
+ *               modele:
  *                 type: string
  *                 example: Corolla
- *               registrationNumber:
+ *               immatriculation:
  *                 type: string
  *                 example: 123 TU 4567
- *               year:
+ *               categorie:
+ *                 type: string
+ *                 enum: [ECONOMY, COMPACT, SUV, LUXURY]
+ *               prixJournalier:
+ *                 type: number
+ *                 example: 49.99
+ *               annee:
  *                 type: integer
  *                 example: 2024
- *               color:
- *                 type: string
- *                 example: White
+ *               agenceId:
+ *                 type: integer
+ *                 example: 1
+ *               disponible:
+ *                 type: boolean
+ *                 default: true
  *     responses:
  *       201:
  *         description: Véhicule créé avec succès
