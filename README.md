@@ -52,3 +52,6 @@ find ~/Downloads -iname '*postman*' -type f -executable
 authorize 
 token:http://localhost:3000/api/auth/login
 le token dans login 
+
+http://localhost:3000/api-docs/#/
+documenation swagger
