@@ -7,19 +7,26 @@ export async function register(req, res, next) {
 
         const data = req.body;
 
-        if (!data) {
+        // Vérifier si le body est vide
+        if (!data || Object.keys(data).length === 0) {
             return res.status(400).json({
+                success: false,
                 message: "Aucune donnée reçue. Vérifiez le Body JSON."
             });
         }
 
+        // Appeler le service
         const user = await authService.register(data);
 
-        res.status(201).json({
-            id: user.id,
-            nom: user.nom,
-            email: user.email,
-            role: user.role
+        return res.status(201).json({
+            success: true,
+            message: "Inscription réussie",
+            user: {
+                id: user.id,
+                nom: user.nom,
+                email: user.email,
+                role: user.role
+            }
         });
 
     } catch (error) {

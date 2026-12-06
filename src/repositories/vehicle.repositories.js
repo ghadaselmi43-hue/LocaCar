@@ -1,7 +1,16 @@
 import prisma from "../database/prisma.js";
 
-export function findAll() {
-    return prisma.vehicle.findMany();
+export function findAll({ where, skip, take } = {}) {
+    return prisma.vehicle.findMany({
+        ...(where ? { where } : {}),
+        ...(skip !== undefined ? { skip } : {}),
+        ...(take !== undefined ? { take } : {}),
+        orderBy: { id: "asc" }
+    });
+}
+
+export function count(where) {
+    return prisma.vehicle.count({ where });
 }
 
 export function findById(id) {

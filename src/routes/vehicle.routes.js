@@ -6,11 +6,7 @@ import {
     getById,
     create,
     update,
-    remove,
-    getVehiclesByBrand,
-    getVehiclesByCategory,
-    getVehiclesByMaxPrice,
-    getVehiclesPaginated
+    remove
 } from "../controller/vehicle.controller.js";
 
 
@@ -23,9 +19,6 @@ router.post("/", create);
 router.put("/:id", update);
 router.patch("/:id", update);
 router.delete("/:id", remove);
-router.get("/brand", getVehiclesByBrand);
-router.get("/max-price", getVehiclesByMaxPrice);
-router.get("/pagination", getVehiclesPaginated);
 
 
 export default router;

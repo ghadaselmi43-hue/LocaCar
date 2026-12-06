@@ -17,3 +17,38 @@ doit utiliser les mêmes identifiants que `DATABASE_URL`, mais cibler
 `LocaCar_shadow` et non `LocaCar`. N'utilisez jamais la même base pour les deux
 URLs. Les caractères spéciaux dans le nom d'utilisateur ou le mot de passe
 doivent être encodés dans l'URL.
+
+//
+ouvrir postman
+ cd ~/Téléchargements/"Postman Agent"
+find . -maxdepth 3 -type f -executable
+./app/postman-agent
+// ouvrir database
+sudo mysql
+use LocaCar;
+// cd ~/Téléchargements  
+─$ ls -lh 
+tar -xzf postman-agent-0.5.4-linux-x64.tar.gz
+ls -lah
+find ~/Downloads -iname '*postman*' -type f -executable
+ cd ~/Téléchargements/"Postman Agent"
+ find . -maxdepth 3 -type f -executable
+ ./app/postman-agent
+
+
+//http://localhost:3000/api/auth/register(post)
+{
+    "nom": "fatmabensaleh",
+    "email": "fatmabensaleh@gmail.com",
+    "password": "789456123159"
+}
+//http://localhost:3000/api/auth/login(post)
+{
+
+    "email": "fatmabensaleh@gmail.com",
+    "password": "789456123159"
+}
+//http://localhost:3000/api/auth/me(get)
+authorize 
+token:http://localhost:3000/api/auth/login
+le token dans login 

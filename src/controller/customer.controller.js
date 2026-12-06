@@ -9,7 +9,7 @@ export const getCustomers = async (req, res) => {
             });
         }
 
-        const customers = await prisma.customer.findMany({
+        const customer = await prisma.customer.findMany({
             select: {
                 id: true,
                 nom: true,
@@ -21,7 +21,7 @@ export const getCustomers = async (req, res) => {
             }
         });
 
-        res.json(customers);
+        res.json(customer);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
