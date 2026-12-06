@@ -1,3 +1,6 @@
+import calculateTotalPrice from '../utils/priceCalculator.js';
+
+
 
 
 // GET : Liste des réservations autorisées
@@ -118,6 +121,7 @@ export const getReservationById = async (req, res) => {
 
 
 // POST : Créer une réservation
+// POST : Créer une réservation
 export const createReservation = async (req, res) => {
     try {
         const { vehicleId, dateDebut, dateFin } = req.body;
@@ -147,82 +151,120 @@ export const createReservation = async (req, res) => {
             });
         }
 
-        // Un client ne peut réserver que pour lui-même
         const customerId = req.user.role === 'CUSTOMER'
             ? Number(req.user.id)
             : Number(req.body.customerId);
 
-        if (!Number.isInteger(customerId) || customerId <= 0) {
+        const parsedVehicleId = Number(vehicleId);
+
+        if (
+            !Number.isInteger(customerId) || customerId <= 0 ||
+            !Number.isInteger(parsedVehicleId) || parsedVehicleId <= 0
+        ) {
             return res.status(400).json({
-                message: 'Identifiant client invalide'
+                message: 'Identifiants invalides'
             });
         }
 
-        const customer = await prisma.customer.findUnique({
-            where: { id: customerId }
-        });
+        const reservation = await prisma.$transaction(
+            async (tx) => {
 
-        if (!customer) {
-            return res.status(404).json({
-                message: 'Client introuvable'
-            });
-        }
+                // 1. Vérifier le client
+                const customer = await tx.customer.findUnique({
+                    where: { id: customerId }
+                });
 
-        const vehicle = await prisma.vehicle.findUnique({
-            where: { id: Number(vehicleId) }
-        });
+                if (!customer) {
+                    const error = new Error('Client introuvable');
+                    error.status = 404;
+                    throw error;
+                }
 
-        if (!vehicle) {
-            return res.status(404).json({
-                message: 'Véhicule introuvable'
-            });
-        }
+                // 2. Vérifier le véhicule
+                const vehicle = await tx.vehicle.findUnique({
+                    where: { id: parsedVehicleId }
+                });
 
-        // Vérifier les conflits de dates
-        const conflict = await prisma.reservation.findFirst({
-            where: {
-                vehicleId: Number(vehicleId),
-                status: {
-                    in: ['PENDING', 'CONFIRMED']
-                },
-                dateDebut: { lt: end },
-                dateFin: { gt: start }
-            }
-        });
+                if (!vehicle) {
+                    const error = new Error('Véhicule introuvable');
+                    error.status = 404;
+                    throw error;
+                }
 
-        if (conflict) {
-            return res.status(409).json({
-                message: 'Ce véhicule est déjà réservé pendant cette période'
-            });
-        }
+                // 3. Vérifier la disponibilité
+                // Adapter "available" au nom réel du champ Prisma
+                if (!vehicle.available) {
+                    const error = new Error('Véhicule indisponible');
+                    error.status = 409;
+                    throw error;
+                }
 
-        const reservation = await prisma.reservation.create({
-            data: {
-                customerId,
-                vehicleId: Number(vehicleId),
-                dateDebut: start,
-                dateFin: end,
-                status: 'PENDING'
+                // 4. Vérifier les chevauchements
+                const conflict = await tx.reservation.findFirst({
+                    where: {
+                        vehicleId: parsedVehicleId,
+                        status: {
+                            in: ['PENDING', 'CONFIRMED']
+                        },
+                        dateDebut: { lt: end },
+                        dateFin: { gt: start }
+                    }
+                });
+
+                if (conflict) {
+                    const error = new Error(
+                        'Ce véhicule est déjà réservé pendant cette période'
+                    );
+                    error.status = 409;
+                    throw error;
+                }
+
+                // 5. Calculer automatiquement le prix
+                const { days, totalPrice } = calculateTotalPrice(
+                    start,
+                    end,
+                    vehicle.dailyPrice
+                );
+
+                // 6. Créer la réservation
+                return tx.reservation.create({
+                    data: {
+                        customerId,
+                        vehicleId: parsedVehicleId,
+                        dateDebut: start,
+                        dateFin: end,
+                        totalPrice,
+                        status: 'PENDING'
+                    },
+                    include: {
+                        customer: true,
+                        vehicle: true
+                    }
+                });
             },
-            include: {
-                customer: true,
-                vehicle: true
+            {
+                isolationLevel: 'Serializable'
             }
-        });
+        );
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Réservation créée avec succès',
             reservation
         });
 
     } catch (error) {
-        res.status(500).json({
+
+        if (error.code === 'P2034') {
+            return res.status(409).json({
+                message: 'Conflit de réservation, veuillez réessayer'
+            });
+        }
+
+        return res.status(error.status || 500).json({
             message: error.message
         });
     }
 };
-
-
 // PATCH : Annuler une réservation
 export const cancelReservation = async (req, res) => {
     try {

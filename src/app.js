@@ -7,6 +7,7 @@ import vehicleRoutes from './routes/vehicle.routes.js';
 import customerRoutes from './routes/customer.routes.js';
 import reservationRoutes from './routes/reservation.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import statisticsRoutes from './routes/statisticsRoutes.js';
 
 const app = express();
 
@@ -50,6 +51,7 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/reservations', reservationRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/statistics', statisticsRoutes);
 
 // Accueil
 app.get('/', (req, res) => {
